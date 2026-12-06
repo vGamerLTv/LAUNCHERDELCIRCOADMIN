@@ -1,0 +1,70 @@
+{
+  "name": "circo-launcher",
+  "productName": "Circo Launcher",
+  "version": "1.0.4",
+  "description": "Launcher oficial de El Circo de Comediantes V (Minecraft 26.2 Fabric)",
+  "author": "vGamerLTv & EL CIRCO DE COMEDIANTES V",
+  "license": "MIT",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64",
+    "publish:win": "electron-builder --win --x64 --publish always"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vGamerLTv/CIRCO_LAUNCHER-.git"
+  },
+  "build": {
+    "appId": "com.vgamerltv.circolauncher",
+    "productName": "Circo Launcher",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "vGamerLTv",
+        "repo": "CIRCO_LAUNCHER-"
+      }
+    ],
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "CircoLauncher-Setup-${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "El Circo de Comediantes V"
+    },
+    "portable": {
+      "artifactName": "CircoLauncher-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "electron-updater": "^6.3.9",
+    "skinview3d": "^3.4.1"
+  },
+  "devDependencies": {
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8"
+  }
+}

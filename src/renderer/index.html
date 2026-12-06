@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https: http:; connect-src 'self' data: blob: https: http:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self';">
+  <title>Circo Launcher — El Circo de Comediantes V</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Barra superior personalizada sin bordes -->
+  <header class="titlebar">
+    <div class="titlebar-brand">
+      <img src="../../assets/icon.png" alt="Logo Circo" class="titlebar-logo">
+      <span class="titlebar-title">CIRCO LAUNCHER</span>
+      <span class="titlebar-badge" id="appVersionBadge">v1.0.0</span>
+      <button type="button" class="update-pill hidden" id="appUpdateBtn" title="Reiniciar y actualizar launcher"></button>
+    </div>
+    <div class="titlebar-controls">
+      <button type="button" class="win-btn" id="btnMinimize" aria-label="Minimizar ventana">─</button>
+      <button type="button" class="win-btn" id="btnMaximize" aria-label="Maximizar o restaurar ventana">▢</button>
+      <button type="button" class="win-btn win-close" id="btnClose" aria-label="Cerrar ventana">✕</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Barra lateral estilo Modrinth + Circo -->
+    <aside class="sidebar">
+      <div class="account-card" id="openAccountsBtn" role="button" tabindex="0" aria-label="Cambiar o agregar cuenta">
+        <canvas id="avatarCanvas" width="40" height="40" class="account-avatar"></canvas>
+        <div class="account-meta">
+          <div class="account-name" id="sidebarAccountName">Sin cuenta</div>
+          <div class="account-type" id="sidebarAccountType">Clic para iniciar sesión</div>
+        </div>
+        <span class="account-chevron">▾</span>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegación principal">
+        <button type="button" class="nav-item active" data-tab="home">
+          <span class="nav-icon">🎪</span>
+          <span>Inicio</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="skins">
+          <span class="nav-icon">🎭</span>
+          <span>Camerino de Skins</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="console">
+          <span class="nav-icon">📜</span>
+          <span>Consola en Vivo</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Opciones</span>
+        </button>
+        <button type="button" class="nav-item nav-admin hidden" id="navAdminBtn" data-tab="admin">
+          <span class="nav-icon">👑</span>
+          <span>Panel Admin</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="ghost-btn full-width" id="btnOpenFolder">
+          📂 Abrir carpeta de Mods
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área principal de pestañas -->
+    <main class="content-area">
+      <!-- ==================== PESTAÑA 1: INICIO / JUGAR ==================== -->
+      <section class="tab-view active" id="tab-home">
+        <div class="hero-banner">
+          <div class="hero-overlay">
+            <img src="../../assets/banner.jpg" alt="El Circo de Comediantes" class="hero-banner-img">
+            <div class="hero-tags">
+              <span class="tag tag-gold" id="heroMcTag">Minecraft 26.2</span>
+              <span class="tag tag-red" id="heroFabricTag">Fabric 0.20.1</span>
+              <span class="tag tag-green" id="heroModpackTag">Verificando Modpack...</span>
+            </div>
+            <p class="hero-desc">
+              Instancia oficial de El Circo de Comediantes V. Ven, pasa y disfruta un mes de experiencias, eventos y aventuras inolvidables en nuestro servidor.
+            </p>
+          </div>
+          <div class="hero-skin-preview">
+            <canvas id="homeSkinCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="home-cards-grid">
+          <article class="info-card">
+            <h2>📦 Estado del Modpack</h2>
+            <p class="muted-text" id="modpackDetailText">Comprobando versión...</p>
+            <div class="card-actions">
+              <button type="button" class="secondary-btn" id="btnCheckModpack">🔄 Comprobar</button>
+              <button type="button" class="secondary-btn" id="btnSyncOnly">⬇️ Actualizar paquete</button>
+              <button type="button" class="ghost-btn" id="btnReinstallPack">Reinstalar</button>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <h2>🎭 Tu Apariencia Rápida</h2>
+            <p class="muted-text" id="homeSkinLinkInfo">
+              Tienes tu enlace directo <code>.png</code> <strong>listo</strong> para pegar, Busca a Navajas.
+            </p>
+            <div class="card-actions">
+              <button type="button" class="secondary-btn" id="btnGoToSkins">Ir al Camerino de Skins</button>
+              <button type="button" class="secondary-btn hidden" id="btnQuickCopySkinUrl">Copiar Link .PNG</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Apartado de Noticias del Servidor -->
+        <article class="info-card news-card mt-12" id="serverNewsCard">
+          <div class="row-between">
+            <h2 id="newsTitle">📰 Noticias del Servidor</h2>
+            <span class="tiny-hint" id="newsDate"></span>
+          </div>
+          <div class="news-image-wrap hidden" id="newsImageWrap">
+            <img id="newsImage" alt="Imagen de noticia del servidor" class="news-image">
+          </div>
+          <p class="news-body" id="newsBody">Aún no hay noticias publicadas. Aquí aparecerán los anuncios y eventos oficiales de El Circo de Comediantes V.</p>
+        </article>
+      </section>
+
+      <!-- ==================== PESTAÑA 2: CAMERINO DE SKINS Y CAPAS ==================== -->
+      <section class="tab-view" id="tab-skins">
+        <div class="skins-layout">
+          <div class="skins-controls-panel">
+            <div class="section-header">
+              <h2>🎭 Camerino de Skins &amp; Capas</h2>
+              <p class="muted-text">Sube tu skin desde tu PC, elige el grosor de brazos, pruébate capas en 3D y genera tu enlace <code>.png</code> directo para SkinsRestorer.</p>
+            </div>
+
+            <!-- Paso 1: Subir o importar -->
+            <div class="panel-box">
+              <h3>1. Cargar Skin (PC, Nick Premium o URL)</h3>
+              <div class="btn-row">
+                <button type="button" class="primary-accent-btn" id="btnUploadSkinPc">📁 Subir archivo .PNG de mi PC</button>
+              </div>
+              <div class="input-row mt-8">
+                <input type="text" id="inputSkinUrlOrNick" placeholder="Pega un link (.png / Imgur) o escribe un Nick Premium...">
+                <button type="button" class="secondary-btn" id="btnLoadFromUrl">Cargar URL</button>
+                <button type="button" class="secondary-btn" id="btnLoadFromNick">Buscar Nick</button>
+              </div>
+            </div>
+
+            <!-- Paso 2: Modelo Clásico vs Delgado (Alex) -->
+            <div class="panel-box">
+              <h3>2. Grosor de brazos de tu Skin</h3>
+              <div class="radio-pill-group">
+                <label class="radio-pill">
+                  <input type="radio" name="skinVariant" value="classic" checked>
+                  <span>Clásico (Steve 4px)</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="skinVariant" value="slim">
+                  <span>Delgado / Slim (Alex 3px)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Paso 3: Link directo para NPC Barbería de Navajas -->
+            <div class="panel-box highlight-box">
+              <h3>3. Enlace Directo (.PNG) para NPC</h3>
+              <p class="tiny-hint">Pega este link directo en el NPC de la <strong>Barbería de Navajas</strong> dentro del servidor</p>
+              <div class="input-row">
+                <input type="text" id="outputSkinPublicUrl" readonly placeholder="Sube una skin o pulsa 'Generar Link'...">
+                <button type="button" class="secondary-btn" id="btnGenerateSkinUrl">Generar Link</button>
+                <button type="button" class="gold-btn" id="btnCopySkinUrl">Copiar</button>
+              </div>
+              <div class="btn-row mt-8">
+                <button type="button" class="emerald-outline-btn" id="btnApplyMojangSkin">
+                  Aplicar también en mi cuenta Microsoft Oficial (Premium)
+                </button>
+              </div>
+            </div>
+
+            <!-- Paso 4: Selector de Capas (solo visible para cuentas Premium) -->
+            <div class="panel-box hidden" id="capesPanelBox">
+              <h3>4. Capas</h3>
+              <div id="capeGallery" class="cape-grid"></div>
+            </div>
+
+            <!-- Paso 5: Mis Skins Guardadas -->
+            <div class="panel-box">
+              <h3>5. Tus Skins Guardadas en el Launcher</h3>
+              <div id="savedSkinsGallery" class="saved-skins-grid"></div>
+            </div>
+          </div>
+
+          <!-- Espejo 3D del Camerino -->
+          <div class="skins-mirror-panel">
+            <div class="mirror-header">ESPEJO DEL CAMERINO 3D</div>
+            <div class="mirror-toggles">
+              <button type="button" class="mini-toggle active" id="btnToggleWalk">🚶 Animación: ON</button>
+              <button type="button" class="mini-toggle active" id="btnToggleLayer">🧥 2da Capa: ON</button>
+              <button type="button" class="mini-toggle" id="btnResetCamera">🎯 Centrar</button>
+            </div>
+            <div class="mirror-canvas-wrap">
+              <canvas id="editorSkinCanvas"></canvas>
+            </div>
+            <p class="tiny-hint text-center">Arrastra con clic izquierdo para rotar • Rueda del ratón para zoom</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 3: CONSOLA DE REGISTRO ==================== -->
+      <section class="tab-view" id="tab-console">
+        <div class="section-header row-between">
+          <div>
+            <h2>📜 Consola de Registro</h2>
+            <p class="muted-text">Salida en tiempo real de Minecraft 26.2.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="secondary-btn" id="btnCopyLogs">📋 Copiar registro</button>
+            <button type="button" class="secondary-btn" id="btnClearLogs">🗑️ Limpiar</button>
+          </div>
+        </div>
+        <pre class="console-output" id="consoleOutput">[Circo Launcher] Inicializado correctamente. Listo para jugar.
+</pre>
+      </section>
+
+      <!-- ==================== PESTAÑA 4: OPCIONES ==================== -->
+      <section class="tab-view" id="tab-settings">
+        <div class="section-header row-between">
+          <div>
+            <h2>⚙️ Opciones del Launcher</h2>
+            <p class="muted-text">Configura la memoria RAM, carpetas, Java y actualizaciones.</p>
+          </div>
+          <button type="button" class="admin-unlock-btn" id="btnOpenAdminDialog">
+            🔐 Modo Admin
+          </button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="panel-box">
+            <h3>🚀 Memoria RAM Asignada a Minecraft</h3>
+            <p class="muted-text">Recomendado: entre 4096 MB (4 GB) y 8192 MB (8 GB) para jugar fluido con todos los mods y shaders.</p>
+            <div class="ram-slider-row">
+              <input type="range" id="ramSlider" min="2048" max="16384" step="512" value="4096">
+              <span class="ram-value-badge" id="ramValueLabel">4096 MB</span>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>📂 Carpeta de Instalación del Modpack</h3>
+            <p class="tiny-hint">Por defecto se instala de forma aislada y limpia en <code>%APPDATA%\.circolauncher\instances\circo-v</code> (o puedes apuntar a otra carpeta).</p>
+            <div class="input-row">
+              <input type="text" id="inputInstanceDir" readonly>
+              <button type="button" class="secondary-btn" id="btnPickInstanceDir">Cambiar...</button>
+              <button type="button" class="secondary-btn" id="btnResetInstanceDir">Por defecto</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>☕ Ruta de Java 25 (Opcional)</h3>
+            <p class="tiny-hint">Déjalo vacío para que el launcher detecte Java 25 automáticamente o lo descargue de Mojang si la PC no lo tiene.</p>
+            <div class="input-row">
+              <input type="text" id="inputJavaPath" placeholder="Automático (Java 25 oficial)">
+              <button type="button" class="secondary-btn" id="btnSaveSettings">Guardar Opciones</button>
+            </div>
+            <label class="checkbox-row mt-10">
+              <input type="checkbox" id="chkCloseOnPlay">
+              <span>Ocultar ventana del launcher automáticamente cuando abra Minecraft</span>
+            </label>
+          </div>
+
+          <div class="panel-box">
+            <h3>🔄 Actualización de la Aplicación (.exe)</h3>
+            <p class="muted-text">Conectado al repositorio oficial <strong id="repoLabelText">vGamerLTv/CIRCO_LAUNCHER-</strong>.</p>
+            <div class="btn-row mt-8">
+              <button type="button" class="secondary-btn" id="btnCheckLauncherUpdate">Buscar actualización del Launcher</button>
+              <button type="button" class="emerald-btn hidden" id="btnInstallLauncherUpdate">Actualizar y Reiniciar Ahora</button>
+              <span class="muted-text" id="launcherUpdateStatusText"></span>
+            </div>
+          </div>
+
+          <div class="panel-box danger-box">
+            <h3>⚠️ Reinstalar Launcher de 0</h3>
+            <p class="muted-text">Borra toda la configuración, cachés e instancia local del launcher y lo reinicia como recién descargado.</p>
+            <div class="btn-row mt-8">
+              <button type="button" class="danger-btn" id="btnFactoryResetLauncher">Reinstalar Launcher de 0</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 5: PANEL ADMIN (DESBLOQUEABLE CON CONTRASEÑA) ==================== -->
+      <section class="tab-view" id="tab-admin">
+        <div class="section-header">
+          <h2>👑 Panel de Administración — Publicador en la Nube</h2>
+          <p class="muted-text">
+            Extrae automáticamente los mods, configs, resourcepacks y shaders de tu PC (como tu instancia de Modrinth) y publícalos en GitHub Releases para que todos los jugadores reciban la actualización.
+          </p>
+        </div>
+
+        <div class="settings-grid">
+          <div class="panel-box highlight-box">
+            <h3>🔑 Credencial de GitHub (Guardada SOLO en tu PC)</h3>
+            <p class="tiny-hint">Este token nunca se incluye dentro del <code>.exe</code> que descargan los jugadores.</p>
+            <div class="input-row">
+              <input type="password" id="adminGithubToken" placeholder="ghp_...">
+              <button type="button" class="secondary-btn" id="btnToggleTokenVis">👁️</button>
+              <button type="button" class="secondary-btn" id="btnSaveAdminToken">Guardar en mi PC</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>📁 Carpeta Origen del Modpack en tu PC</h3>
+            <p class="tiny-hint">Por defecto apunta directo a tu instancia <code>EL CIRCO DE COMEDIANTES V</code> de Modrinth.</p>
+            <div class="input-row">
+              <input type="text" id="adminSourceDir" placeholder="C:\Users\...\ModrinthApp\profiles\EL CIRCO DE COMEDIANTES V">
+              <button type="button" class="secondary-btn" id="btnPickAdminSource">Elegir carpeta...</button>
+              <button type="button" class="secondary-btn" id="btnScanAdminSource">🔍 Escanear</button>
+            </div>
+            <div class="scan-summary-box mt-10" id="adminScanSummary">
+              Haz clic en "🔍 Escanear" para ver los archivos detectados.
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h3>📦 Carpetas a Sincronizar y Versión Objetivo</h3>
+            <div class="checkbox-grid">
+              <label class="checkbox-row"><input type="checkbox" class="admin-folder-chk" value="mods" checked> <span>mods/</span></label>
+              <label class="checkbox-row"><input type="checkbox" class="admin-folder-chk" value="config" checked> <span>config/</span></label>
+              <label class="checkbox-row"><input type="checkbox" class="admin-folder-chk" value="resourcepacks" checked> <span>resourcepacks/</span></label>
+              <label class="checkbox-row"><input type="checkbox" class="admin-folder-chk" value="shaderpacks" checked> <span>shaderpacks/</span></label>
+            </div>
+
+            <div class="three-col-inputs mt-10">
+              <div>
+                <label class="field-label" for="adminModpackVersion">Versión del Modpack</label>
+                <input type="text" id="adminModpackVersion" value="1.0.0" placeholder="1.0.1">
+              </div>
+              <div>
+                <label class="field-label" for="adminMcVersion">Versión Minecraft</label>
+                <input type="text" id="adminMcVersion" value="26.2">
+              </div>
+              <div>
+                <label class="field-label" for="adminFabricVersion">Fabric Loader</label>
+                <input type="text" id="adminFabricVersion" value="0.20.1">
+              </div>
+            </div>
+
+            <div class="mt-10">
+              <label class="field-label" for="adminChangelog">Notas de la versión (Changelog)</label>
+              <textarea id="adminChangelog" rows="2" placeholder="Ej: Nuevos mods agregados y actualización de configs del Circo..."></textarea>
+            </div>
+
+            <label class="checkbox-row mt-8">
+              <input type="checkbox" id="adminForceFull">
+              <span>Forzar subida completa desde cero (desmarcado = subida Delta ultrarrápida solo de cambios)</span>
+            </label>
+
+            <div class="btn-row mt-12">
+              <button type="button" class="gold-btn large-btn" id="btnPublishModpack">
+                🚀 Publicar Actualización del Modpack en la Nube
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-box highlight-box">
+            <h3>📰 Publicar Noticia del Servidor (Inicio)</h3>
+            <p class="tiny-hint">Esta noticia aparecerá en el apartado de Inicio cada vez que los jugadores abran el launcher.</p>
+            <div class="mt-8">
+              <label class="field-label" for="adminNewsTitle">Título de la noticia y Color</label>
+              <div class="input-row">
+                <input type="text" id="adminNewsTitle" placeholder="Ej: ¡Gran Evento de Apertura este Sábado!">
+                <input type="color" id="adminNewsColor" value="#ffb703" title="Color del título" class="color-picker-input">
+              </div>
+            </div>
+            <div class="mt-8">
+              <label class="field-label" for="adminNewsImage">Imagen (elige un archivo de tu PC o pega un enlace)</label>
+              <div class="input-row">
+                <input type="text" id="adminNewsImage" placeholder="Ruta de imagen o https://...">
+                <button type="button" class="secondary-btn" id="btnPickAdminNewsImg">Elegir Imagen...</button>
+              </div>
+            </div>
+            <div class="mt-8">
+              <label class="field-label" for="adminNewsBody">Texto de la noticia</label>
+              <textarea id="adminNewsBody" rows="3" placeholder="Escribe aquí los detalles del anuncio o evento..."></textarea>
+            </div>
+            <div class="btn-row mt-10">
+              <button type="button" class="emerald-btn" id="btnPublishNews">Subir Noticia</button>
+              <button type="button" class="danger-btn" id="btnDeleteNews">Eliminar Noticia</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Barra inferior global de estado y botón JUGAR -->
+  <footer class="launch-footer">
+    <div class="progress-zone">
+      <div class="progress-labels">
+        <span id="statusPhaseText">Listo para jugar</span>
+        <span id="statusPercentText"></span>
+      </div>
+      <progress id="mainProgressBar" max="100" value="0">0%</progress>
+    </div>
+
+    <div class="launch-actions">
+      <button type="button" class="danger-btn hidden" id="btnStopGame">⏹ Detener</button>
+      <button type="button" class="play-btn" id="btnPlayGame">
+        <span class="play-icon">▶</span>
+        <span id="playBtnLabel">JUGAR AHORA</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Toast de notificaciones rápidas -->
+  <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- ==================== MODAL NATIVO <dialog>: GESTIÓN DE CUENTAS ==================== -->
+  <dialog id="accountsDialog" closedby="any" aria-labelledby="accountsDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="accountsDialogTitle">👤 Cuentas de Minecraft</h1>
+        <form method="dialog">
+          <button type="submit" value="cancel" class="icon-close-btn" aria-label="Cerrar ventana de cuentas">✕</button>
+        </form>
+      </div>
+
+      <div class="dialog-body">
+        <div class="panel-box">
+          <h3>🟢 Cuenta Premium (Microsoft Oficial)</h3>
+          <p class="tiny-hint">Inicia sesión con tu cuenta de Microsoft para cargar tus skins y capas oficiales.</p>
+          <button type="button" class="emerald-btn full-width mt-8" id="btnMicrosoftLogin">
+            Iniciar sesión con Microsoft
+          </button>
+        </div>
+
+        <div class="panel-box mt-10">
+          <h3>🎭 Cuenta No-Premium (Offline)</h3>
+          <p class="tiny-hint">Ingresa directamente con tu nombre de jugador para entrar al servidor.</p>
+          <div class="input-row mt-8">
+            <input type="text" id="offlineUsernameInput" maxlength="16" placeholder="Tu Nick (ej: vGamerLTv)" autofocus>
+            <button type="button" class="gold-btn" id="btnOfflineLogin">Entrar No-Premium</button>
+          </div>
+        </div>
+
+        <div class="mt-12">
+          <h3>Cuentas Guardadas</h3>
+          <div id="accountsListContainer" class="accounts-list"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL NATIVO <dialog>: DESBLOQUEO MODO ADMIN ==================== -->
+  <dialog id="adminUnlockDialog" closedby="any" aria-labelledby="adminDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="adminDialogTitle">🔐 Acceso Administrador</h1>
+        <form method="dialog">
+          <button type="submit" value="cancel" class="icon-close-btn" aria-label="Cerrar diálogo de administrador">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body">
+        <p class="muted-text">Ingresa la contraseña de administración para habilitar el publicador de actualizaciones del Modpack.</p>
+        <div class="input-row mt-10">
+          <input type="password" id="adminPasswordInput" placeholder="Contraseña..." autofocus>
+          <button type="button" class="gold-btn" id="btnConfirmAdminUnlock">Desbloquear</button>
+        </div>
+        <p class="error-msg" id="adminUnlockError"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL NATIVO <dialog>: ZOOM DE IMAGEN DE NOTICIA ==================== -->
+  <dialog id="imageLightboxDialog" closedby="any" class="lightbox-dialog" aria-label="Vista ampliada de la imagen">
+    <div class="lightbox-inner">
+      <form method="dialog" class="lightbox-close-form">
+        <button type="submit" value="cancel" class="icon-close-btn" aria-label="Cerrar vista ampliada">✕</button>
+      </form>
+      <img id="lightboxImage" alt="Imagen ampliada" class="lightbox-img">
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL NATIVO <dialog>: CONFIRMAR RESET DE FÁBRICA ==================== -->
+  <dialog id="factoryResetDialog" closedby="any" aria-labelledby="factoryResetTitle">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="factoryResetTitle">⚠️ ¿Reinstalar Launcher de 0?</h1>
+        <form method="dialog">
+          <button type="submit" value="cancel" class="icon-close-btn" aria-label="Cerrar confirmación">✕</button>
+        </form>
+      </div>
+      <div class="dialog-body">
+        <p class="muted-text">Esto borrará todas las configuraciones, skins guardadas y archivos locales de <code>.circolauncher</code> y reiniciará el launcher como recién descargado.</p>
+        <form method="dialog" class="btn-row mt-12" style="justify-content: flex-end">
+          <button type="submit" value="cancel" class="secondary-btn" autofocus>Cancelar</button>
+          <button type="button" class="danger-btn" id="btnConfirmFactoryReset">Sí, Reinstalar de 0</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Bundle local de skinview3d para el renderizado WebGL 3D -->
+  <script src="../../node_modules/skinview3d/bundles/skinview3d.bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
